@@ -1,0 +1,279 @@
+{
+  "on": "Apple M4 Pro",
+  "node": "v26.8.2",
+  "blender": "Blender 5.2.2 LTS",
+  "megabytes": {
+    "openSculpt": 57,
+    "openSculpt, to download": 35,
+    "Node, which runs it": 294,
+    "Blender": 935
+  },
+  "jobs": {
+    "start": {
+      "what": "Start, make a ball, save it as GLB, quit",
+      "ms": {
+        "openSculpt": 162.4,
+        "Blender": 567.6
+      },
+      "memory": {
+        "openSculpt": 306,
+        "Blender": 249
+      }
+    },
+    "stroke": {
+      "what": "One brush stroke of 100 dabs, 1 million triangles",
+      "ms": {
+        "openSculpt": 10.9,
+        "Blender": 13
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 501126,
+          "triangles": 1002252,
+          "open_edges": 0,
+          "moved": 19406,
+          "furthest": 0.0243
+        },
+        "Blender": {
+          "polygons": 501126,
+          "triangles": 1002252,
+          "open_edges": 0,
+          "moved": 19944,
+          "furthest": 0.0663
+        }
+      },
+      "memory": {
+        "openSculpt": 479,
+        "Blender": 475
+      }
+    },
+    "boolean": {
+      "what": "Cut one ball out of another, 500,000 triangles each",
+      "ms": {
+        "openSculpt": 96.3,
+        "Blender Manifold": 271.9,
+        "Blender Exact": 2008.1
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 257720,
+          "triangles": 506348,
+          "open_edges": 0,
+          "volume": 2.524594
+        },
+        "Blender": {
+          "polygons": 250764,
+          "triangles": 503666,
+          "open_edges": 0,
+          "volume": 2.524594
+        }
+      },
+      "memory": {
+        "openSculpt": 542,
+        "Blender": 1077
+      }
+    },
+    "subdivide": {
+      "what": "Subdivide 4 times, to 3.4 million quads",
+      "ms": {
+        "openSculpt": 466.4,
+        "Blender": 77.6
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 3424768,
+          "triangles": 6849536,
+          "open_edges": 0,
+          "off": 0.0273,
+          "off_most": 0.217
+        },
+        "Blender": {
+          "polygons": 3424768,
+          "triangles": 6849536,
+          "open_edges": 0,
+          "off": 0.0274,
+          "off_most": 0.217
+        }
+      },
+      "memory": {
+        "openSculpt": 1405,
+        "Blender": 1208
+      }
+    },
+    "voxel": {
+      "what": "Voxel remesh, 400 cells long",
+      "ms": {
+        "openSculpt": 509.3,
+        "Blender": 265.5
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 360596,
+          "triangles": 721192,
+          "open_edges": 0,
+          "off": 0.0049,
+          "off_most": 0.854
+        },
+        "Blender": {
+          "polygons": 367920,
+          "triangles": 735840,
+          "open_edges": 0,
+          "off": 0.0022,
+          "off_most": 0.852
+        }
+      },
+      "memory": {
+        "openSculpt": 981,
+        "Blender": 586
+      }
+    },
+    "decimate": {
+      "what": "Decimate 1 million triangles to 50,000",
+      "ms": {
+        "openSculpt": 5644.9,
+        "Blender": 4381.6
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 50000,
+          "triangles": 50000,
+          "open_edges": 0,
+          "off": 0.0095,
+          "off_most": 0.152
+        },
+        "Blender": {
+          "polygons": 50000,
+          "triangles": 50000,
+          "open_edges": 0,
+          "off": 0.007,
+          "off_most": 0.063
+        }
+      },
+      "memory": {
+        "openSculpt": 853,
+        "Blender": 1325
+      }
+    },
+    "quads": {
+      "what": "Retopologize 400,000 triangles to 5,000 quads",
+      "ms": {
+        "openSculpt": 2868.6,
+        "Blender QuadriFlow": 3088.5
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 4961,
+          "triangles": 9922,
+          "open_edges": 0,
+          "quads": 100,
+          "even": 98.7,
+          "poles": 63,
+          "corner": 5.5,
+          "bad_quads": 0,
+          "off": 0.0468,
+          "off_most": 1.232
+        },
+        "Blender": {
+          "polygons": 4615,
+          "triangles": 9230,
+          "open_edges": 0,
+          "quads": 100,
+          "even": 98.2,
+          "poles": 84,
+          "corner": 6.3,
+          "bad_quads": 7,
+          "off": 0.0549,
+          "off_most": 1.232
+        }
+      },
+      "memory": {
+        "openSculpt": 767,
+        "Blender": 945
+      }
+    },
+    "unwrap": {
+      "what": "Unwrap 20,000 triangles",
+      "ms": {
+        "openSculpt": 1604.6,
+        "Blender Smart UV Project": 21.9
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 20000,
+          "triangles": 20000,
+          "open_edges": 0,
+          "islands": 103,
+          "filled": 55,
+          "on_top": 0,
+          "stretch": 1.028,
+          "uneven": 1.9
+        },
+        "Blender": {
+          "polygons": 20000,
+          "triangles": 20000,
+          "open_edges": 0,
+          "islands": 422,
+          "filled": 52.1,
+          "on_top": 0.15,
+          "stretch": 1.136,
+          "uneven": 4.7
+        }
+      },
+      "memory": {
+        "openSculpt": 512,
+        "Blender": 253
+      }
+    },
+    "carve": {
+      "what": "Carve a boulder: 34 cuts, then a voxel remesh, 400 cells long",
+      "ms": {
+        "openSculpt": 810.2,
+        "Blender Manifold": 920
+      },
+      "memory": {
+        "openSculpt": 1363,
+        "Blender": 628
+      }
+    },
+    "asset": {
+      "what": "That boulder, 1 million triangles, to a game asset: 20,000 triangles, UVs, a normal map of 2048 pixels",
+      "ms": {
+        "openSculpt": 9443.7,
+        "Blender Cycles, processor": 5827.5,
+        "Blender Cycles, graphics chip": 6265
+      },
+      "measured": {
+        "openSculpt": {
+          "polygons": 20000,
+          "triangles": 20000,
+          "open_edges": 1,
+          "off": 0.0381,
+          "off_most": 0.395
+        },
+        "Blender": {
+          "polygons": 20000,
+          "triangles": 20000,
+          "open_edges": 3,
+          "off": 0.0243,
+          "off_most": 0.622
+        }
+      },
+      "memory": {
+        "openSculpt": 1104,
+        "Blender": 2252
+      }
+    },
+    "picture": {
+      "what": "A picture of 1024 pixels, 400,000 triangles",
+      "ms": {
+        "openSculpt": 41,
+        "Blender Workbench": 22.6,
+        "Blender EEVEE": 302.7
+      },
+      "memory": {
+        "openSculpt": 447,
+        "Blender": 546
+      }
+    }
+  }
+}

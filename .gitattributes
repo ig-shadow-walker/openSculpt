@@ -1,2 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.sh text eol=lf
+*.wasm binary
+*.onnx binary
+*.bin binary
+*.sfproj binary
+*.z binary
+*.hdr binary
+*.gif binary

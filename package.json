@@ -1,0 +1,26 @@
+{
+  "name": "opensculpt",
+  "version": "0.1.0",
+  "description": "Digital sculpting for AI agents and scripts: a headless sculpting engine with a CLI, an MCP server, a library and skills.",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["3d", "sculpting", "mesh", "glb", "retopology", "ai-agents", "mcp", "claude-code", "codex", "cursor", "cli"],
+  "repository": { "type": "git", "url": "git+https://github.com/ig-shadow-walker/openSculpt.git" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "opensculpt": "dist/cli/main.js" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./package.json": "./package.json" },
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "wasm", "depth", "skills", "LICENSE", "NOTICE.md", "THIRD_PARTY_NOTICES.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/after-build.mjs",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.ts\"",
+    "bench": "node bench/run.ts",
+    "engine": "node engine/build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^6.0.3"
+  }
+}

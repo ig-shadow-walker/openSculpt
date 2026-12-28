@@ -1,0 +1,17 @@
+[
+  {"do": "part_append", "with": {"type": "sphere", "name": "Pumpkin", "at_origin": true}},
+  {"do": "deform_size", "part": "Pumpkin", "with": {"x": 2, "y": 1.5, "z": 2}},
+  {"do": "remesh", "part": "Pumpkin", "with": {"resolution": 200}},
+  {"do": "stroke", "part": "Pumpkin", "with": {"brush": "Standard", "invert": true, "points": "0,0.74,0.1 | 0,0.6,0.6 | 0,0.3,0.9 | 0,0,1 | 0,-0.3,0.9 | 0,-0.6,0.6 | 0,-0.72,0.25", "radius": 0.3, "strength": 0.8, "radial": 11}},
+  {"do": "stroke", "part": "Pumpkin", "with": {"brush": "Crease", "points": "0,0.74,0.1 | 0,0.6,0.6 | 0,0.3,0.9 | 0,0,1 | 0,-0.3,0.9 | 0,-0.6,0.6 | 0,-0.72,0.25", "radius": 0.2, "strength": 0.9, "radial": 11}},
+  {"do": "stroke", "part": "Pumpkin", "with": {"brush": "Crease", "points": "0,0.74,0.1 | 0,0.6,0.6 | 0,0.3,0.9 | 0,0,1 | 0,-0.3,0.9 | 0,-0.6,0.6 | 0,-0.72,0.25", "radius": 0.14, "strength": 0.9, "radial": 11}},
+  {"do": "stroke", "part": "Pumpkin", "with": {"brush": "Standard", "invert": true, "points": "0,0.75,0 | 0.01,0.75,0 | 0,0.75,0", "view": "0,-1,0", "radius": 0.55, "strength": 1}},
+  {"do": "stroke", "part": "Pumpkin", "with": {"brush": "Standard", "invert": true, "points": "0,0.7,0 | 0.01,0.7,0 | 0,0.7,0", "view": "0,-1,0", "radius": 0.35, "strength": 1}},
+  {"do": "deform_smooth", "part": "Pumpkin", "with": {"amount": 0.3}},
+  {"do": "paint_fill", "part": "Pumpkin", "with": {"color": "#e08a2e"}},
+  {"do": "mask_by_cavity", "part": "Pumpkin"},
+  {"do": "paint_fill", "part": "Pumpkin", "with": {"color": "#a8500f", "area": "masked", "strength": 0.7}},
+  {"do": "mask_clear", "part": "Pumpkin"},
+  {"do": "decimate", "part": "Pumpkin", "with": {"tolerance": 0.0015}},
+  {"do": "build", "with": {"name": "Stem", "color": "#6f7f3a", "code": "const ribs = (r) => range(20).map((i) => { const a = i / 20 * Math.PI * 2, k = r * (i % 4 ? 0.82 : 1.1); return [k * Math.cos(a), k * Math.sin(a)] })\nreturn sweep(curve([[0, 0.45, 0], [0, 0.72, 0.01], [0.05, 0.92, 0.03], [0.17, 1.05, 0.05]], 9), ribs(0.13), { scale: [1.7, 1.25, 1, 0.88, 0.8, 0.76, 0.76, 0.8, 0.86], twist: 60 })"}}
+]

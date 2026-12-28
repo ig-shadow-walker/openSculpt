@@ -1,0 +1,26 @@
+# Files that become part of the engine.
+#   cmake -DOUT=<file.cpp> -DLAZY=<folder or ""> "-DFILES=<symbol>=<file>;..." -P EmbedFile.cmake
+# Without LAZY each file's bytes are written into OUT. With LAZY only an empty buffer of its size is, and the bytes go to
+# <folder>/<symbol>.bin, which headless/Assets.cpp reads the first time something wants them.
+set(text "// Written by cmake/EmbedFile.cmake.\n")
+if(LAZY)
+  string(APPEND text "#include \"headless/Assets.h\"\n")
+endif()
+string(APPEND text "namespace sf::assets {\n")
+foreach(pair ${FILES})
+  string(FIND "${pair}" "=" at)
+  string(SUBSTRING "${pair}" 0 ${at} symbol)
+  math(EXPR at "${at} + 1")
+  string(SUBSTRING "${pair}" ${at} -1 file)
+  file(SIZE "${file}" size)
+  if(LAZY)
+    file(COPY_FILE "${file}" "${LAZY}/${symbol}.bin" ONLY_IF_DIFFERENT)
+    string(APPEND text "unsigned char ${symbol}[${size}];\nextern const unsigned long long ${symbol}_size;\nconst unsigned long long ${symbol}_size = ${size};\nstatic LazyAsset lazy_${symbol}{\"${symbol}\", ${symbol}, ${size}};\n")
+  else()
+    file(READ "${file}" hex HEX)
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+    string(APPEND text "extern const unsigned char ${symbol}[];\nextern const unsigned long long ${symbol}_size;\nconst unsigned char ${symbol}[] = {${bytes}0};\nconst unsigned long long ${symbol}_size = ${size};\n")
+  endif()
+endforeach()
+string(APPEND text "} // namespace sf::assets\n")
+file(WRITE "${OUT}" "${text}")
