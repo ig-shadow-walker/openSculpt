@@ -10,7 +10,14 @@ blender -b --factory-startup -P examples/treasure/drop.py -- build/treasure
 blender -b --factory-startup -P examples/treasure/scene.py -- build/treasure treasure.png 2560 500
 ```
 
-Without the last two numbers it makes a small, quick picture.
+Without the last two numbers it makes a small, quick picture. With a folder in place of `treasure.png` it makes the film at the top of the README, one picture for each of its 240 frames, which takes much longer:
+
+```bash
+blender -b --factory-startup -P examples/treasure/scene.py -- build/treasure build/film 1280 72
+ffmpeg -framerate 30 -i build/film/%04d.png -pix_fmt yuv420p -crf 16 build/film.mp4
+```
+
+The film ends where it begins, so it can go round for ever: the camera's path is a loop, the ripples walk in a circle through noise, and the rings of each drop have faded before the next one falls.
 
 ## How it was made
 

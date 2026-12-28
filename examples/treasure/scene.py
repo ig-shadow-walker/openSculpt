@@ -1,6 +1,7 @@
 """Lights the treasure cave and renders it with Cycles. The models in it were made by openSculpt (make.ts); the pearls,
 the flame and the water are plain spheres and a plane:
-blender -b --factory-startup -P examples/treasure/scene.py -- build/treasure treasure.png [width] [samples]"""
+blender -b --factory-startup -P examples/treasure/scene.py -- build/treasure treasure.png [width] [samples]
+With a folder instead of treasure.png it films: the camera goes round once, low over the water and up again, as 240 pictures."""
 import json
 import math
 import os
@@ -13,6 +14,8 @@ from mathutils import Matrix, Quaternion, Vector, noise
 ASKED = sys.argv[sys.argv.index("--") + 1 :]
 FOLDER, OUT = os.path.abspath(ASKED[0]), os.path.abspath(ASKED[1])
 WIDTH, SAMPLES = int(ASKED[2]) if len(ASKED) > 2 else 1280, int(ASKED[3]) if len(ASKED) > 3 else 64
+FILM = not os.path.splitext(OUT)[1]
+FRAMES, RATE = 240, 30
 PICTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pictures")
 random.seed(3)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -350,9 +353,10 @@ def light(kind, at, power, color, size, to=None):
     one.location, one.visible_camera = at, False
     if to:
         one.rotation_euler = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+    return one
 
 
-light("POINT", STANDS @ Vector((0, 0, 0.78)), 120, (1, 0.6, 0.27), 0.035)  # the candle
+candle = light("POINT", STANDS @ Vector((0, 0, 0.78)), 120, (1, 0.6, 0.27), 0.035)
 light("SUN", (3, 6, 4), 9, (1, 0.93, 0.82), 0.012, to=(-1.6, -1.6, 0.7))
 light("AREA", (3.4, 6.2, 1.2), 420, (0.5, 0.76, 1), 3.2, to=(0, 0, -0.2))  # the sky in the mouth of the cave
 light("AREA", (-2.6, -3.4, 2.6), 125, (1, 0.82, 0.6), 1.4, to=(0, 0, 0))
@@ -370,10 +374,64 @@ wear(bpy.context.object, air.made)
 camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
 scene.collection.objects.link(camera)
 scene.camera = camera
-camera.location = (-0.2, -5.25, 0.74)
-camera.rotation_euler = (Vector((0.4, 0, -0.06)) - camera.location).to_track_quat("-Z", "Y").to_euler()
 camera.data.lens, camera.data.dof.use_dof, camera.data.dof.aperture_fstop = 38, True, 1.1
-camera.data.dof.focus_distance = (Vector((-0.05, -0.62, 0.1)) - camera.location).length
+
+
+def look(at, to):
+    camera.location = at
+    camera.rotation_euler = (Vector(to) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.dof.focus_distance = (Vector((-0.05, -0.62, 0.1)) - camera.location).length
+
+
+look((-0.2, -5.25, 0.74), (0.4, 0, -0.06))
+
+# ---- The film: everything ends where it began, so it can go round for ever ----------------------------------------------------
+
+if FILM:
+    # Ripples: the noise is walked through in a circle, in the two directions that the flat water does not use.
+    waves = [node for node in ripples.nodes if node.bl_idname == "ShaderNodeTexNoise"]
+    place = ripples.node("Mapping", {"Vector": ripples.node("TexCoord").outputs["Object"]})
+    for wave in waves:
+        wave.noise_dimensions = "4D"
+        ripples.made.node_tree.links.new(place.outputs[0], wave.inputs["Vector"])
+
+    # Two drops from the roof, each with rings that run out and fade.
+    def count(how, a, b=0.0, c=0.0):
+        return ripples.node("Math", {0: a, 1: b, 2: c}, operation=how).outputs[0]
+
+    drops = []
+    for x, y, begins in ((-0.35, -2.05, 0.04), (0.75, -2.5, 0.46)):
+        position = ripples.node("NewGeometry").outputs["Position"]
+        away = ripples.node("VectorMath", {0: position, 1: (x, y, WATER)}, operation="DISTANCE").outputs["Value"]
+        front, height = ripples.node("Value"), ripples.node("Value")
+        behind = count("SUBTRACT", away, front.outputs[0])
+        rings = count("MULTIPLY", count("SINE", count("MULTIPLY", behind, 58)), count("EXPONENT", count("MULTIPLY", count("POWER", count("ABSOLUTE", behind), 2), -55)))
+        drops.append((begins, front.outputs[0], height.outputs[0], count("MULTIPLY", rings, height.outputs[0])))
+    calm = ripples.surface.inputs["Normal"].links[0].from_socket
+    ripples.bump(count("ADD", drops[0][3], drops[1][3]), 1, 0.009, calm)
+
+    ripples.surface.inputs["Base Color"].default_value = (0.3, 0.44, 0.47, 1)  # darker water is a better mirror
+    camera.data.lens = 34
+    strength = candle.data.energy
+    for frame in range(FRAMES + 2):
+        turn = 2 * math.pi * frame / FRAMES
+        up = ((1 - math.cos(turn)) / 2) ** 1.4  # it stays longer below than above
+        look((0.1 + 1.15 * math.sin(turn), -4.8 - 0.35 * up, -0.585 + 0.95 * up), (0.42, 0, -0.29 + 0.05 * up))
+        camera.keyframe_insert("location", frame=frame)
+        camera.keyframe_insert("rotation_euler", frame=frame)
+        camera.data.dof.keyframe_insert("focus_distance", frame=frame)
+        place.inputs["Location"].default_value[2] = 0.5 * math.sin(turn)
+        place.inputs["Location"].keyframe_insert("default_value", frame=frame)
+        for wave in waves:
+            wave.inputs["W"].default_value = 0.5 * math.cos(turn)
+            wave.inputs["W"].keyframe_insert("default_value", frame=frame)
+        for begins, front, height, _ in drops:
+            since = (frame / FRAMES - begins) % 1 * FRAMES / RATE
+            front.default_value, height.default_value = 0.42 * since, min(1, since * 8) * max(0, 1 - since / 4.2) ** 1.5
+            front.keyframe_insert("default_value", frame=frame)
+            height.keyframe_insert("default_value", frame=frame)
+        candle.data.energy = strength * (1 + 0.1 * math.sin(5 * turn) + 0.07 * math.sin(11 * turn + 1) + 0.05 * math.sin(23 * turn + 2))
+        candle.data.keyframe_insert("energy", frame=frame)
 
 render, cycles = scene.render, scene.cycles
 render.engine = "CYCLES"
@@ -392,6 +450,11 @@ scene.view_settings.view_transform, scene.view_settings.look, scene.view_setting
 render.resolution_x, render.resolution_y = WIDTH, WIDTH * 9 // 16
 render.image_settings.file_format = "JPEG" if OUT.lower().endswith((".jpg", ".jpeg")) else "PNG"
 render.image_settings.quality = 92
-render.filepath = OUT
-bpy.ops.render.render(write_still=True)
+render.filepath = os.path.join(OUT, "####") if FILM else OUT
+if FILM:
+    scene.frame_start, scene.frame_end, render.fps = 0, FRAMES - 1, RATE
+    render.use_persistent_data = render.use_motion_blur = True
+    render.motion_blur_shutter = 0.4
+    cycles.max_bounces = cycles.transmission_bounces = 7  # looks the same here, and is a fifth faster
+bpy.ops.render.render(animation=FILM, write_still=not FILM)
 print("Rendered", OUT)

@@ -9,7 +9,7 @@ A headless sculpting engine with a command line, an MCP server, a library, and a
 [![Node 22+](https://img.shields.io/badge/Node-22+-333333?logo=nodedotjs)](#install)
 [![Claude Code, Codex, Cursor](https://img.shields.io/badge/works_with-Claude_Code_%C2%B7_Codex_%C2%B7_Cursor-333333)](#teach-your-agent)
 
-<a href="examples/treasure"><img src="docs/images/treasure.jpg" alt="An open treasure chest full of gold coins in a sea cave, with a crown, a goblet and a string of pearls on them, coins spilling into a shallow pool, and a lit lantern on a rock" width="900"></a>
+<a href="examples/treasure"><img src="docs/images/treasure.gif" alt="The camera glides low over a pool in a sea cave. In the water are the mirror images of a treasure chest full of gold and a lit lantern; a drop falls in, and its rings spread" width="800"></a>
 
 *Built and used at [Zetta 3D](https://zetta3d.ai), and now open source.*
 
